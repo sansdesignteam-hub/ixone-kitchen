@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('motion-failsafe')},3500);",
+              "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('ixone-intro'))document.documentElement.classList.add('intro-seen')}catch(e){};setTimeout(function(){document.documentElement.classList.add('motion-failsafe')},3500);",
           }}
         />
       </head>

@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState, useCallback } from "react";
-import { gsap, useGSAP, reduced } from "@/lib/gsap";
+import { gsap, useGSAP, reduced, finePointer, whenReady, EASE } from "@/lib/gsap";
 import { heroProducts, heroTags, navLinks } from "@/lib/data";
 import PillButton from "./PillButton";
 import { MenuButton } from "./Chrome";
@@ -19,6 +19,8 @@ export default function Hero() {
     return { rotation: p.rot, scale: p.scale, y: p.y };
   };
 
+  const stopAuto = () => autoRef.current?.kill();
+
   const go = useCallback((dir: 1 | -1, fromUser = true) => {
     const q = gsap.utils.selector(root);
     const prods = q(".hero__product");
@@ -34,13 +36,13 @@ export default function Hero() {
       return;
     }
     gsap.to(outEl, {
-      xPercent: -55 * dir, rotation: heroProducts[cur].rot - 22 * dir, scale: 0.7, autoAlpha: 0,
-      duration: 0.9, ease: "power3.inOut", overwrite: true,
+      xPercent: -55 * dir, rotation: heroProducts[cur].rot - 22 * dir, scale: 0.78, autoAlpha: 0,
+      duration: 0.9, ease: EASE.cine, overwrite: true,
     });
     gsap.fromTo(
       inEl,
       { xPercent: 55 * dir, rotation: heroProducts[next].rot + 26 * dir, scale: 0.7, autoAlpha: 0, y: heroProducts[next].y + 40 },
-      { xPercent: 0, ...place(inEl, next), autoAlpha: 1, duration: 1.15, ease: "expo.out", delay: 0.18, overwrite: true },
+      { xPercent: 0, ...place(inEl, next), autoAlpha: 1, duration: 1.15, ease: EASE.expo, delay: 0.18, overwrite: true },
     );
     // thumbnail swaps to the product after the new one
     gsap.fromTo(q(".hero__thumb img"), { yPercent: 18, autoAlpha: 0, rotation: 6 }, { yPercent: 0, autoAlpha: 1, rotation: 0, duration: 0.8, delay: 0.25 });
@@ -52,6 +54,7 @@ export default function Hero() {
       const prods = q(".hero__product");
       prods.forEach((el, i) => gsap.set(el, { ...place(el, i), autoAlpha: i === 0 ? 1 : 0 }));
       const mm = gsap.matchMedia();
+      let stopReady = () => {};
 
       mm.add({ motion: "(prefers-reduced-motion: no-preference)", desktop: "(min-width: 1181px)" }, (ctx) => {
         const { motion, desktop } = ctx.conditions as { motion: boolean; desktop: boolean };
@@ -59,44 +62,104 @@ export default function Hero() {
           gsap.set(q("[data-intro]"), { autoAlpha: 1 });
           return;
         }
-        // ── intro
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: 0.15 });
-        tl.from(q(".hero__panel"), { clipPath: "inset(8% 6% 8% 6% round 40px)", duration: 1.4, ease: "expo.inOut" }, 0)
-          .from(q(".hero__title .line-mask > span"), { yPercent: 115, duration: 1.3, stagger: 0.1 }, 0.55)
-          .fromTo(prods[0], { autoAlpha: 0, y: 220, rotation: -48, scale: 0.75 }, { autoAlpha: 1, y: 0, rotation: heroProducts[0].rot, scale: 1, duration: 1.8 }, 0.6)
-          .from(q(".hero__glow"), { scale: 0.3, autoAlpha: 0, duration: 1.6 }, 0.8)
-          .fromTo(q("[data-intro]"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.05 }, 0.9)
-          .from(q(".hero__num b"), { textContent: 0, duration: 1.6, ease: "power2.out", snap: { textContent: 1 } }, 1.1);
+        const float = q(".hero__float")[0];
+        const stage = q(".hero__stage")[0];
+        gsap.set(float, { transformPerspective: 1400 });
 
-        // ── idle float + mouse parallax (pointer devices only)
-        gsap.to(q(".hero__float"), { y: -14, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        if (desktop && window.matchMedia("(pointer: fine)").matches) {
-          const st = q(".hero__stage")[0];
-          const xTo = gsap.quickTo(st, "x", { duration: 1.2, ease: "power3.out" });
-          const yTo = gsap.quickTo(st, "y", { duration: 1.2, ease: "power3.out" });
-          const rTo = gsap.quickTo(st, "rotation", { duration: 1.4, ease: "power3.out" });
-          const tTo = gsap.quickTo(q(".hero__title"), "x", { duration: 1.6, ease: "power3.out" });
-          const onMove = (e: PointerEvent) => {
-            const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
-            xTo(nx * 46); yTo(ny * 30); rTo(nx * 5); tTo(nx * -14);
-          };
-          window.addEventListener("pointermove", onMove);
-          // scroll: product sinks slower than the page, title lifts away
-          gsap.to(st, { yPercent: 22, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
-          gsap.to(q(".hero__content"), { y: -120, autoAlpha: 0.2, ease: "none", scrollTrigger: { trigger: root.current, start: "20% top", end: "bottom top", scrub: true } });
-          return () => window.removeEventListener("pointermove", onMove);
-        }
+        // ── intro: waits for the preloader hand-over
+        const tl = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
+        tl.from(q(".hero__panel"), { clipPath: "inset(8% 6% 8% 6% round 40px)", duration: 1.3, ease: EASE.cine }, 0)
+          .from(q(".hero__title .line-mask > span"), { yPercent: 115, duration: 1.1, stagger: 0.09 }, 0.35)
+          .fromTo(prods[0], { autoAlpha: 0, y: 160, rotation: heroProducts[0].rot - 14, scale: 0.85 },
+            { autoAlpha: 1, y: 0, rotation: heroProducts[0].rot, scale: 1, duration: 1.6, ease: EASE.expo }, 0.45)
+          .from(q(".hero__glow"), { scale: 0.3, autoAlpha: 0, duration: 1.6 }, 0.6)
+          .fromTo(q(".hero__features, .hero__desc, .hero__count, .hero__side, .hero__promo"), { autoAlpha: 0, y: 24 },
+            { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07 }, 0.8)
+          .from(q(".hero__features li, .hero__features .eyebrow"), { clipPath: "inset(0 100% 0 0)", duration: 0.9, stagger: 0.08, ease: EASE.cine }, 0.9)
+          .from(q(".hero__num b"), { textContent: 0, duration: 1.6, ease: "power2.out", snap: { textContent: 1 } }, 0.95)
+          // navigation and CTAs last
+          .fromTo(q(".hero__nav, .hero__shop, .hero__ctrl, .hero__counter"), { autoAlpha: 0, y: 18 },
+            { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.07 }, 1.25);
+        stopReady = whenReady(() => tl.play());
+
+        // ── idle float: ~12px bob and ~3deg sway on a 5s sine loop
+        gsap.to(float, { y: -12, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.fromTo(float, { rotation: -1.5 }, { rotation: 1.5, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.6 });
+
+        // ── scroll exit: title lifts, product grows, turns ~18deg and rises out, glow fades
+        const exit = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
+        gsap.to(stage, { yPercent: desktop ? -38 : -18, scale: desktop ? 1.12 : 1.05, rotation: 18, ease: "none", scrollTrigger: exit });
+        gsap.to(q(".hero__content"), { y: -140, autoAlpha: 0.15, ease: "none", scrollTrigger: { ...exit, start: "15% top" } });
+        gsap.to(q(".hero__glow"), { autoAlpha: 0, scale: 1.4, ease: "none", scrollTrigger: exit });
+
+        if (!(desktop && finePointer())) return;
+        // ── mouse: perspective tilt on the product, parallax layers and a spotlight
+        const tiltY = gsap.quickTo(float, "rotationY", { duration: 1.2, ease: EASE.out });
+        const tiltX = gsap.quickTo(float, "rotationX", { duration: 1.2, ease: EASE.out });
+        const sx = gsap.quickTo(stage, "x", { duration: 1.4, ease: EASE.out });
+        const tx = gsap.quickTo(q(".hero__title"), "x", { duration: 1.8, ease: EASE.out });
+        const fx = gsap.quickTo(q(".hero__features, .hero__bottom"), "x", { duration: 2, ease: EASE.out });
+        const gx = gsap.quickTo(q(".hero__glow"), "x", { duration: 1.6, ease: EASE.out });
+        const gy = gsap.quickTo(q(".hero__glow"), "y", { duration: 1.6, ease: EASE.out });
+        const panel = q(".hero__panel")[0] as HTMLElement;
+        const onMove = (e: PointerEvent) => {
+          const b = panel.getBoundingClientRect();
+          const nx = (e.clientX - b.left) / b.width - 0.5, ny = (e.clientY - b.top) / b.height - 0.5;
+          tiltY(nx * 16); tiltX(-ny * 10); sx(nx * 36);
+          tx(nx * -14); fx(nx * -7); gx(nx * 90); gy(ny * 60);
+          panel.style.setProperty("--sx", `${(nx + 0.5) * 100}%`);
+          panel.style.setProperty("--sy", `${(ny + 0.5) * 100}%`);
+        };
+        const onLeave = () => { tiltY(0); tiltX(0); sx(0); tx(0); fx(0); gx(0); gy(0); };
+        panel.addEventListener("pointermove", onMove);
+        panel.addEventListener("pointerleave", onLeave);
+
+        // ── drag the product: it turns with the pointer; a long enough throw switches product
+        const hit = q(".hero__drag")[0] as HTMLElement;
+        let startX = 0, dragging = false;
+        const down = (e: PointerEvent) => { dragging = true; startX = e.clientX; hit.setPointerCapture(e.pointerId); stopAuto(); };
+        const move = (e: PointerEvent) => {
+          if (!dragging) return;
+          const dxp = e.clientX - startX;
+          gsap.to(float, { rotationY: gsap.utils.clamp(-40, 40, dxp * 0.25), x: dxp * 0.25, duration: 0.4, overwrite: "auto" });
+        };
+        const up = (e: PointerEvent) => {
+          if (!dragging) return;
+          dragging = false;
+          const dxp = e.clientX - startX;
+          gsap.to(float, { rotationY: 0, x: 0, duration: 1.1, ease: EASE.spring });
+          if (Math.abs(dxp) > 90) go(dxp < 0 ? 1 : -1);
+        };
+        hit.addEventListener("pointerdown", down);
+        hit.addEventListener("pointermove", move);
+        hit.addEventListener("pointerup", up);
+        hit.addEventListener("pointercancel", up);
+        return () => {
+          panel.removeEventListener("pointermove", onMove);
+          panel.removeEventListener("pointerleave", onLeave);
+          hit.removeEventListener("pointerdown", down);
+          hit.removeEventListener("pointermove", move);
+          hit.removeEventListener("pointerup", up);
+          hit.removeEventListener("pointercancel", up);
+        };
       });
 
       // gentle auto-advance until the visitor takes control
       if (!reduced()) {
         const loop = () => { autoRef.current = gsap.delayedCall(6, () => { go(1, false); loop(); }); };
-        gsap.delayedCall(3, loop);
+        autoRef.current = gsap.delayedCall(5, loop);
       }
-      return () => { autoRef.current?.kill(); mm.revert(); };
+      return () => { stopReady(); autoRef.current?.kill(); mm.revert(); };
     },
     { scope: root },
   );
+
+  // product info rolls in through a mask whenever the product changes
+  useGSAP(() => {
+    if (reduced()) return;
+    gsap.fromTo(root.current!.querySelectorAll(".hero__counter .roll, .hero__tags li.is-active"),
+      { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: EASE.out, stagger: 0.05 });
+  }, { dependencies: [idx], scope: root });
 
   const nextIdx = (idx + 1) % N;
 
@@ -124,7 +187,7 @@ export default function Hero() {
         </nav>
 
         <div className="hero__glow" aria-hidden />
-        <div className="hero__stage" aria-live="polite">
+        <div className="hero__stage">
           <div className="hero__float">
             {heroProducts.map((p, i) => (
               <figure className="hero__product" key={p.src} aria-hidden={i !== idx} style={{ margin: 0, opacity: i === 0 ? 1 : 0 }}>
@@ -134,6 +197,7 @@ export default function Hero() {
           </div>
         </div>
 
+        <div className="hero__drag" data-cursor="drag" aria-hidden />
         <div className="hero__content">
           <div>
             <div className="hero__top">
@@ -187,8 +251,9 @@ export default function Hero() {
           </div>
           <button type="button" className="tag" onClick={() => go(1)}>[ Next ]</button>
         </div>
-        <p className="hero__counter" data-intro aria-hidden>
-          0{idx + 1} / 0{N}
+        <p className="hero__counter" data-intro>
+          <span className="sr-only" aria-live="polite">{heroProducts[idx].name}, product {idx + 1} of {N}</span>
+          <span className="line-mask" aria-hidden><span className="roll" key={idx}>0{idx + 1} / 0{N}</span></span>
         </p>
       </div>
     </header>

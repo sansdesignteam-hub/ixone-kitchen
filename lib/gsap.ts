@@ -1,15 +1,53 @@
 "use client";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-gsap.defaults({ ease: "expo.out", duration: 1 });
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-export const EASE = { out: "expo.out", io: "power3.inOut", soft: "power2.out" };
-export const DUR = { fast: 0.3, base: 0.6, slow: 1.1 };
+/* Motion tokens (brief §3): one language for the whole site. */
+export const EASE = {
+  out: "power3.out", // primary
+  cine: "power4.inOut", // cinematic / section transitions
+  expo: "expo.out", // long product settles
+  spring: "elastic.out(1, 0.45)", // magnetic return
+  back: "back.out(1.8)", // small springy entrances
+};
+export const DUR = { micro: 0.22, btn: 0.4, enter: 0.9, product: 1.1, section: 1.2 };
+export const STAGGER = { tight: 0.05, base: 0.08 };
+
+gsap.defaults({ ease: EASE.out, duration: DUR.enter });
 
 export const reduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const finePointer = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: fine) and (min-width: 1025px)").matches;
 
-export { gsap, ScrollTrigger, useGSAP };
+/** Resolves when the preloader hands over to the page (or at once when there is none). */
+export const whenReady = (cb: () => void) => {
+  if (typeof window === "undefined") return () => {};
+  const w = window as unknown as { __ixoneReady?: boolean };
+  if (w.__ixoneReady || !document.querySelector(".preloader")) { cb(); return () => {}; }
+  const on = () => cb();
+  window.addEventListener("ixone:ready", on, { once: true });
+  return () => window.removeEventListener("ixone:ready", on);
+};
+
+/**
+ * Section hand-over: the incoming section rises over the previous one through a
+ * rounded mask, scrubbed so it plays the same way scrolling up.
+ */
+export const curtain = (el: Element | null, opts: { from?: string; start?: string; end?: string } = {}) => {
+  if (!el) return;
+  gsap.fromTo(
+    el,
+    { clipPath: opts.from ?? "inset(14% 3% 0% 3% round 64px 64px 0px 0px)" },
+    {
+      clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)", ease: "none",
+      scrollTrigger: { trigger: el, start: opts.start ?? "top bottom", end: opts.end ?? "top 35%", scrub: true },
+    },
+  );
+};
+
+export { gsap, ScrollTrigger, SplitText, useGSAP };

@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, EASE } from "@/lib/gsap";
 import Socials from "./Socials";
 
 const W = ({ t }: { t: string }) => (
@@ -18,14 +18,14 @@ export default function Philosophy() {
     () => {
       const q = gsap.utils.selector(root);
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        // words light up as the statement scrolls through the viewport
-        gsap.fromTo(q(".statement .w"), { opacity: 0.14 }, {
-          opacity: 1, stagger: 0.12, ease: "none",
-          scrollTrigger: { trigger: q(".statement")[0], start: "top 85%", end: "bottom 45%", scrub: 0.6 },
-        });
-        gsap.from(q(".arrowline"), { scaleX: 0, duration: 1.2, stagger: 0.25, scrollTrigger: { trigger: root.current, start: "top 70%" } });
-        gsap.from(q(".statement .round-pair"), { scale: 0, rotation: -90, duration: 1, stagger: 0.12, ease: "back.out(2)", scrollTrigger: { trigger: root.current, start: "top 70%" } });
-        gsap.from(q(".about__left > *"), { y: 20, opacity: 0, duration: 1, stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 80%" } });
+        const st = { trigger: q(".statement")[0], start: "top 85%", end: "bottom 45%", scrub: 0.6 };
+        // kinetic statement: each word goes from muted grey to white with the scroll, both directions
+        gsap.fromTo(q(".statement .w"), { color: "#777a74" }, { color: "#ffffff", stagger: 0.12, ease: "none", scrollTrigger: st });
+        // the arrow lines extend and the icon pair turns as the words light up
+        gsap.fromTo(q(".arrowline"), { scaleX: 0 }, { scaleX: 1, ease: "none", stagger: 0.3, scrollTrigger: st });
+        gsap.fromTo(q(".statement .round-pair"), { scale: 0.4, rotation: -120 }, { scale: 1, rotation: 0, ease: "none", scrollTrigger: { ...st, end: "center 55%" } });
+        gsap.from(q(".about__left > *"), { y: 20, opacity: 0, duration: 0.9, stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 80%" } });
+        gsap.from(q(".about__left .social a"), { scale: 0, rotation: -60, duration: 0.8, stagger: 0.07, ease: EASE.back, scrollTrigger: { trigger: root.current, start: "top 80%" } });
       });
     },
     { scope: root },

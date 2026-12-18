@@ -9,6 +9,15 @@ export const heroProducts: Product[] = [
   { src: "/img/p-cooker-wood.webp", name: "Harbor multi cooker, oak", rot: -8, scale: 0.92, y: 40 },
 ];
 
+// Category chip previews: only categories that have a truly matching photo get one.
+export const categoryPreview: Record<string, string> = {
+  Cookware: "/img/r-pot.webp",
+  "Coffee and Tea": "/img/p-kettle-black.webp",
+  "Small Appliances": "/img/p-cooker-green.webp",
+  Stove: "/img/g-1.webp",
+  "Bundle Pan": "/img/g-4.webp",
+};
+
 export const heroTags = ["small batch", "timeless details", "design daily"];
 
 export const navLinks = [
@@ -37,10 +46,10 @@ export const gallery = [
 ];
 
 export const collections = [
-  { name: "Cookware", items: ["Fry Pan", "Dutch Oven"], price: 99, preview: ["/img/p-cooker-green.webp"] },
+  { name: "Cookware", items: ["Fry Pan", "Dutch Oven"], price: 99, preview: ["/img/r-pot.webp", "/img/p-cooker-green.webp"] },
   { name: "Coffee & Tea", items: ["Kettle", "Grinder", "Pour Over"], price: 79, preview: ["/img/p-kettle-black.webp", "/img/p-grinder.webp"] },
-  { name: "Bakeware", items: ["Loaf Pan", "Baking Dish", "Sheet Pan"], price: 39, preview: ["/img/p-kettle-wood.webp"] },
-  { name: "Kitchen Essentials", items: ["Knife Set", "Boards", "Utensils"], price: 29, preview: ["/img/p-cooker-wood.webp"] },
+  { name: "Bakeware", items: ["Loaf Pan", "Baking Dish", "Sheet Pan"], price: 39, preview: [] as string[] },
+  { name: "Kitchen Essentials", items: ["Knife Set", "Boards", "Utensils"], price: 29, preview: ["/img/p-cooker-wood.webp", "/img/r-cooker.webp"] },
 ];
 
 export const reviewProducts = [
