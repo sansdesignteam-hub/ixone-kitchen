@@ -626,3 +626,15 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
   .footer__word { order: 3; position: static; font-size: calc((100vw - 40px) / 2.85); margin: 24px var(--pad) 0; left: auto; bottom: auto; }
 }
 .reviews__count { display: none; }
+
+/* philosophy statement on phones/small tablets: one flowing paragraph, icons and arrows sit inline with the words */
+@media (max-width: 900px) {
+  .about .statement { display: block; line-height: 1.55; text-wrap: pretty; }
+  .about .statement .row { display: inline; }
+  .about .statement .row::after { content: " "; }
+  .about .statement .arrowline { display: inline-block; width: 1.4em; height: auto; vertical-align: 0.28em; margin: 0 0.35em; }
+  .about .statement .round-pair { display: inline-flex; vertical-align: -0.12em; margin: -0.2em 0.3em; padding: 0; gap: 0; background: none; }
+  .about .statement .round-pair .round { width: 1.1em; height: 1.1em; }
+  .about .statement .round-pair .round img { width: 0.58em; height: 0.58em; }
+  .about .statement .round-pair.overlap .round:first-child { margin-right: -0.3em; }
+}
