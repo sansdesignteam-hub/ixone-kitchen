@@ -2,7 +2,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef } from "react";
 import { gsap, useGSAP, EASE, finePointer, reduced } from "@/lib/gsap";
-import Socials from "./Socials";
 import { sbSocials } from "@/lib/data";
 
 export default function Footer() {
@@ -21,7 +20,6 @@ export default function Footer() {
         const info = { trigger: root.current, start: "top 75%" };
         gsap.from(q(".footer__brand > div:first-child > *"), { y: 30, opacity: 0, duration: 0.9, stagger: 0.08, scrollTrigger: info });
         gsap.from(q(".footer__info > div"), { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, delay: 0.15, scrollTrigger: info });
-        gsap.from(q(".footer__credit > *"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, scrollTrigger: { trigger: q(".footer__credit")[0], start: "top 95%" } });
         gsap.from(q(".footer .social a"), { scale: 0, rotation: -90, duration: 0.8, stagger: 0.08, ease: EASE.back, delay: 0.3, scrollTrigger: info });
       });
 
@@ -56,58 +54,42 @@ export default function Footer() {
   return (
     <footer ref={root} className="footer" id="contact">
       <div className="footer__stage">
-      <div className="wrap footer__grid">
-        <div className="footer__brand">
-          <div>
-            <img src="/icons/logo.svg" width={64} height={14} alt="IXONE" />
-            <p>Beautifully designed cookware and essentials for every kitchen.</p>
+        <div className="wrap footer__grid">
+          <div className="footer__brand">
+            <div>
+              <img src="/icons/logo.svg" width={64} height={14} alt="IXONE" />
+              <p>Beautifully designed cookware and essentials for every kitchen.</p>
+            </div>
+            <div>
+              <p className="bracket">[ Follow Sans Brothers ]</p>
+              <div className="social">
+                {sbSocials.map((s) => (
+                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Sans Brothers on ${s.label}`}>
+                    <img src={`/icons/sb-${s.label.toLowerCase()}.svg`} width={14} height={14} alt="" />
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="bracket">[ Follow our social media ]</p>
-            <Socials variant="solid" />
-          </div>
+          <dl className="footer__info">
+            <div>
+              <dt>Concept project</dt>
+              <dd>A concept project by <strong>Sans Brothers</strong>.</dd>
+            </div>
+            <div>
+              <dt>Business enquiry</dt>
+              <dd><a href="mailto:hello@sansbrothers.com?subject=IXONE%20concept%20%E2%80%94%20Business%20enquiry">hello@sansbrothers.com</a></dd>
+            </div>
+            <div className="footer__info-wide">
+              <dt>Disclaimer</dt>
+              <dd>IXONE is a concept project and is not for sale. Product images are AI-generated or edited.</dd>
+            </div>
+          </dl>
         </div>
-        <dl className="footer__info">
-          <div>
-            <dt>Office address</dt>
-            <dd>14 Dosan-daero 28-gil, Nonhyeon-dong, Gangnam-gu, Seoul</dd>
-          </div>
-          <div>
-            <dt>Phone</dt>
-            <dd><a href="tel:+10317772026">(10-31) 777-2026</a></dd>
-          </div>
-          <div>
-            <dt>Operational</dt>
-            <dd>09.00 AM - 09.00 PM</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd><a href="mailto:ixone_ofc@gmail.com">ixone_ofc@gmail.com</a></dd>
-          </div>
-        </dl>
-      </div>
-      <p className="footer__word" aria-hidden>
-        {"ixone".split("").map((c, i) => <span key={i}>{c}</span>)}
-      </p>
-      </div>
-      <div className="wrap footer__credit">
-        <div className="footer__credit-main">
-          <p className="footer__credit-title">©IXONE x SANS BROTHERS</p>
-          <p>A concept project by <strong>Sans Brothers</strong>.</p>
-          <p className="footer__credit-note">IXONE is a concept project and is not for sale. Product and lifestyle images, video clips and the sample reviews are AI-generated or edited.</p>
-        </div>
-        <div>
-          <p className="footer__credit-label">Business enquiry</p>
-          <a className="footer__credit-link" href="mailto:hello@sansbrothers.com?subject=IXONE%20concept%20%E2%80%94%20Business%20enquiry">hello@sansbrothers.com</a>
-        </div>
-        <div>
-          <p className="footer__credit-label">Follow Sans Brothers</p>
-          <ul className="footer__credit-social">
-            {sbSocials.map((s) => (
-              <li key={s.label}><a className="footer__credit-link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
-            ))}
-          </ul>
-        </div>
+        <p className="footer__word" aria-hidden>
+          {"ixone".split("").map((c, i) => <span key={i}>{c}</span>)}
+        </p>
+        <p className="footer__legal">©IXONE x SANS BROTHERS</p>
       </div>
     </footer>
   );
