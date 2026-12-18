@@ -264,6 +264,7 @@ export default function Hero() {
         <p className="hero__counter" data-intro>
           <span className="sr-only" aria-live="polite">{heroProducts[idx].name}, product {idx + 1} of {N}</span>
           <span className="line-mask" aria-hidden><span className="roll" key={idx}>0{idx + 1} / 0{N}</span></span>
+          <span className="hero__prog" aria-hidden><i style={{ transform: `scaleX(${(idx + 1) / N})` }} /></span>
         </p>
       </div>
     </header>
