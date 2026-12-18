@@ -58,8 +58,44 @@ export const reviewProducts = [
   { src: "/img/c-kettle-card.webp", name: "Ixone Oak Pour-Over Kettle", sub: "Natural materials" },
 ];
 
+// Reviews: the first is the review from the design. The other two are SAMPLE copy for this concept
+// build (not real customers) and must be replaced with real reviews before any commercial use.
+// `cards` are indexes into reviewProducts shown left/right with each review.
+export const reviews = [
+  {
+    quote: "I love the coffee and tea kitchenware from this brand! The designs are beautiful and functional. Every morning feels special brewing coffee in their stylish mugs and elegant teapots.",
+    name: "Tsana", role: "Writer",
+    img: "/img/r-woman.webp", pos: "50% 50%", avatar: "/img/r-avatar.webp",
+    alt: "Customer brewing pour-over coffee in her kitchen",
+    cards: [0, 1], video: "/assets/animations/lifestyle/kitchen-lifestyle",
+  },
+  {
+    quote: "Cooking together is our favourite part of the weekend. The pans heat evenly, clean up in minutes and still look new after a year of daily use. They make the whole kitchen feel calmer.",
+    name: "Raka & Dinda", role: "Home cooks",
+    img: "/img/g-6.webp", pos: "50% 60%", avatar: "/img/g-6.webp",
+    alt: "Two people cooking vegetables in a pan on a black cooktop",
+    cards: [1, 0], video: null,
+  },
+  {
+    quote: "The oak pour-over kettle is the piece guests always ask about. It pours slow and steady, feels great in the hand, and the warm wood finish fits perfectly with the rest of my kitchen.",
+    name: "Maya", role: "Café owner",
+    img: "/img/g-7.webp", pos: "35% 50%", avatar: "/img/g-7.webp",
+    alt: "Woman pouring water from a kettle in a warm wooden kitchen",
+    cards: [2, 0], video: null,
+  },
+];
+
 export const socials = [
   { label: "Instagram", href: "https://instagram.com", icon: "insta" },
   { label: "X", href: "https://x.com", icon: "x" },
   { label: "TikTok", href: "https://tiktok.com", icon: "tiktok" },
+];
+
+// SB credit block (SB standard, concept projects). Dribbble is verified; the other handles still need confirming.
+export const sbSocials = [
+  { label: "Dribbble", href: "https://dribbble.com/sansbrothers" },
+  { label: "Behance", href: "https://www.behance.net/sansbrothers" },
+  { label: "Instagram", href: "https://www.instagram.com/sansbrothers" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/sansbrothers" },
+  { label: "Contra", href: "https://contra.com/sansbrothers" },
 ];

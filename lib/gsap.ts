@@ -50,4 +50,17 @@ export const curtain = (el: Element | null, opts: { from?: string; start?: strin
   );
 };
 
+// Kinetic heading: characters rise out of a per-word mask with a slight tilt, staggered left to right.
+// Returns the split so the caller's matchMedia/context cleanup can revert it.
+export const charsRise = (el: Element | null, trigger: ScrollTrigger.Vars) => {
+  if (!el) return null;
+  const split = SplitText.create(el, { type: "words,chars", mask: "words", aria: "auto" });
+  gsap.from(split.chars, {
+    yPercent: 115, rotation: 8, transformOrigin: "0% 100%",
+    duration: 1, ease: EASE.expo, stagger: 0.022,
+    scrollTrigger: trigger,
+  });
+  return split;
+};
+
 export { gsap, ScrollTrigger, SplitText, useGSAP };

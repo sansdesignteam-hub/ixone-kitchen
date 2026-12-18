@@ -32,10 +32,10 @@ export default function Feature() {
           gsap.from(q(".feature__word span[aria-hidden]"), { yPercent: 105, duration: 1.2, stagger: 0.06, ease: EASE.out, scrollTrigger: { trigger: root.current, start: "top 75%" } });
           gsap.from(q(".feature__top > p, .feature__tags"), { opacity: 0, y: 20, duration: 0.9, scrollTrigger: { trigger: root.current, start: "top 75%" } });
           gsap.fromTo(media, { clipPath: "inset(100% 0% 0% 0% round 32px)" }, { clipPath: "inset(0% 0% 0% 0% round 32px)", duration: 1.3, ease: EASE.cine, scrollTrigger: { trigger: media, start: "top 85%" } });
-          gsap.from(q(".feature__right .line-mask > span"), { yPercent: 110, duration: 1.1, stagger: 0.08, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 80%" } });
-          gsap.from(q(".feature__right .round-pair"), { scale: 0, rotation: -90, duration: 0.9, stagger: 0.1, ease: EASE.back, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 75%" } });
 
           if (!desktop) {
+            gsap.from(q(".feature__right .line-mask > span"), { yPercent: 115, rotation: 4, transformOrigin: "0% 100%", duration: 1.1, ease: EASE.expo, stagger: 0.09, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 80%" } });
+            gsap.from(q(".feature__right .round-pair .round"), { scale: 0, rotation: -120, duration: 0.9, stagger: 0.1, ease: EASE.back, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 75%" } });
             // lighter version: no pin, parallax and a one-shot demo when in view
             gsap.fromTo(q(".feature__zoom"), { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1, ease: "none", scrollTrigger: { trigger: media, start: "top bottom", end: "bottom top", scrub: true } });
             gsap.from(q(".feature__price b"), { textContent: 0, duration: 1.4, ease: "power2.out", snap: { textContent: 1 }, scrollTrigger: { trigger: q(".feature__buy")[0], start: "top 90%" } });
@@ -73,7 +73,9 @@ export default function Feature() {
             .fromTo(img, { scale: 1.18 }, { scale: 1.06, duration: 0.2 }, 0)
             // 02 product focus (20–45%): slow push-in with a little perspective
             .to(img, { scale: 1.14, rotationY: -4, transformPerspective: 1200, duration: 0.25 }, 0.2)
-            .from(q(".feature__right .statement"), { y: 30, duration: 0.25 }, 0.2)
+            // the statement types itself in line by line while the product comes into focus
+            .from(q(".feature__right .line-mask > span"), { yPercent: 115, rotation: 4, transformOrigin: "0% 100%", duration: 0.1, ease: "power3.out", stagger: 0.035 }, 0.04)
+            .from(q(".feature__right .round-pair .round"), { scale: 0, rotation: -120, duration: 0.1, ease: "back.out(1.8)", stagger: 0.03 }, 0.1)
             // 03 demonstration (45–75%): the generated clip takes over and scrubs the drawer open
             .to(video, { autoAlpha: 1, duration: 0.05 }, 0.45)
             .to(demo, { p: 1, duration: 0.3, onUpdate: () => seek(demo.p) }, 0.45)

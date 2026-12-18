@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
-import { gsap, useGSAP, EASE, curtain } from "@/lib/gsap";
+import { gsap, useGSAP, charsRise, EASE, curtain } from "@/lib/gsap";
 import { collections } from "@/lib/data";
 import PillButton from "./PillButton";
 
@@ -26,7 +26,7 @@ export default function Collections() {
           scrollTrigger: { trigger: root.current, start: "top bottom", end: "top 15%", scrub: true },
         });
         const head = { trigger: root.current, start: "top 60%" };
-        gsap.fromTo(q(".sec-head h2"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: EASE.cine, scrollTrigger: head });
+        const hs = charsRise(q(".sec-head h2")[0], head);
         gsap.from(q(".sec-head__title .round"), { scale: 0, rotation: -90, duration: 0.9, ease: EASE.back, scrollTrigger: head });
         gsap.from(q(".sec-head__desc, .sec-head .btn-pill"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.08, delay: 0.2, scrollTrigger: head });
         // table: separators draw, rows rise one by one, pills and arrows last
@@ -35,6 +35,7 @@ export default function Collections() {
           .from(q(".trow--head > div, .trow__name, .trow__price"), { y: 30, opacity: 0, duration: 0.9, stagger: 0.05 }, 0.15)
           .from(q(".trow .pill"), { y: 14, opacity: 0, scale: 0.9, duration: 0.6, stagger: 0.025, ease: EASE.back }, 0.5)
           .from(q(".trow .arrow-btn"), { scale: 0, rotation: -90, duration: 0.7, stagger: 0.07, ease: EASE.back }, 0.6);
+        return () => hs?.revert();
       });
       // dark curtain: the Featured section rises over the cream
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => curtain(document.querySelector(".feature")));

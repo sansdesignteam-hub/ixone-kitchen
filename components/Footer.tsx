@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP, EASE, finePointer, reduced } from "@/lib/gsap";
 import Socials from "./Socials";
+import { sbSocials } from "@/lib/data";
 
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
@@ -20,6 +21,7 @@ export default function Footer() {
         const info = { trigger: root.current, start: "top 75%" };
         gsap.from(q(".footer__brand > div:first-child > *"), { y: 30, opacity: 0, duration: 0.9, stagger: 0.08, scrollTrigger: info });
         gsap.from(q(".footer__info > div"), { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, delay: 0.15, scrollTrigger: info });
+        gsap.from(q(".footer__credit > *"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, scrollTrigger: { trigger: q(".footer__credit")[0], start: "top 95%" } });
         gsap.from(q(".footer .social a"), { scale: 0, rotation: -90, duration: 0.8, stagger: 0.08, ease: EASE.back, delay: 0.3, scrollTrigger: info });
       });
 
@@ -53,6 +55,7 @@ export default function Footer() {
   );
   return (
     <footer ref={root} className="footer" id="contact">
+      <div className="footer__stage">
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <div>
@@ -86,7 +89,26 @@ export default function Footer() {
       <p className="footer__word" aria-hidden>
         {"ixone".split("").map((c, i) => <span key={i}>{c}</span>)}
       </p>
-      <p className="footer__legal">© 2026 IXONE</p>
+      </div>
+      <div className="wrap footer__credit">
+        <div className="footer__credit-main">
+          <p className="footer__credit-title">©IXONE x SANS BROTHERS</p>
+          <p>A concept project by <strong>Sans Brothers</strong>.</p>
+          <p className="footer__credit-note">IXONE is a concept project and is not for sale. Product and lifestyle images, video clips and the sample reviews are AI-generated or edited.</p>
+        </div>
+        <div>
+          <p className="footer__credit-label">Business enquiry</p>
+          <a className="footer__credit-link" href="mailto:hello@sansbrothers.com?subject=IXONE%20concept%20%E2%80%94%20Business%20enquiry">hello@sansbrothers.com</a>
+        </div>
+        <div>
+          <p className="footer__credit-label">Follow Sans Brothers</p>
+          <ul className="footer__credit-social">
+            {sbSocials.map((s) => (
+              <li key={s.label}><a className="footer__credit-link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </footer>
   );
 }

@@ -37,15 +37,15 @@ export default function Hero() {
     }
     gsap.to(outEl, {
       xPercent: -55 * dir, rotation: heroProducts[cur].rot - 22 * dir, scale: 0.78, autoAlpha: 0,
-      duration: 0.9, ease: EASE.cine, overwrite: true,
+      duration: 0.5, ease: "power3.in", overwrite: true,
     });
     gsap.fromTo(
       inEl,
       { xPercent: 55 * dir, rotation: heroProducts[next].rot + 26 * dir, scale: 0.7, autoAlpha: 0, y: heroProducts[next].y + 40 },
-      { xPercent: 0, ...place(inEl, next), autoAlpha: 1, duration: 1.15, ease: EASE.expo, delay: 0.18, overwrite: true },
+      { xPercent: 0, ...place(inEl, next), autoAlpha: 1, duration: 0.75, ease: EASE.expo, delay: 0.08, overwrite: true },
     );
     // thumbnail swaps to the product after the new one
-    gsap.fromTo(q(".hero__thumb img"), { yPercent: 18, autoAlpha: 0, rotation: 6 }, { yPercent: 0, autoAlpha: 1, rotation: 0, duration: 0.8, delay: 0.25 });
+    gsap.fromTo(q(".hero__thumb img"), { yPercent: 18, autoAlpha: 0, rotation: 6 }, { yPercent: 0, autoAlpha: 1, rotation: 0, duration: 0.55, delay: 0.12 });
   }, []);
 
   useGSAP(
@@ -127,8 +127,8 @@ export default function Hero() {
           if (!dragging) return;
           dragging = false;
           const dxp = e.clientX - startX;
-          gsap.to(float, { rotationY: 0, x: 0, duration: 1.1, ease: EASE.spring });
-          if (Math.abs(dxp) > 90) go(dxp < 0 ? 1 : -1);
+          gsap.to(float, { rotationY: 0, x: 0, duration: 0.6, ease: EASE.out });
+          if (Math.abs(dxp) > 60) go(dxp < 0 ? 1 : -1);
         };
         hit.addEventListener("pointerdown", down);
         hit.addEventListener("pointermove", move);
@@ -163,9 +163,19 @@ export default function Hero() {
 
   const nextIdx = (idx + 1) % N;
 
+  // touch swipe anywhere on the hero panel (the drag zone is desktop-only)
+  const sw = useRef({ x: 0, y: 0, on: false });
+  const onSwDown = (e: React.PointerEvent) => { if (e.pointerType !== "mouse") sw.current = { x: e.clientX, y: e.clientY, on: true }; };
+  const onSwUp = (e: React.PointerEvent) => {
+    if (!sw.current.on) return;
+    sw.current.on = false;
+    const dx = e.clientX - sw.current.x, dy = e.clientY - sw.current.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  };
+
   return (
     <header ref={root} className="hero" id="top">
-      <div className="hero__panel">
+      <div className="hero__panel" onPointerDown={onSwDown} onPointerUp={onSwUp}>
         <svg className="hero__notch" viewBox="0 0 493 33" aria-hidden>
           <path d="M0 0H493C490.5 0 488 .6 485.7 1.8L428.4 31.2C426.2 32.4 423.6 33 421.1 33H71.9C69.4 33 66.8 32.4 64.6 31.2L7.3 1.8C5 .6 2.5 0 0 0Z" fill="#050505" />
         </svg>
