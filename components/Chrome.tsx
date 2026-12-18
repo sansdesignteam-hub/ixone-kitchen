@@ -120,7 +120,7 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
         </ul>
         <div className="menu__foot">
           <p>Beautifully designed cookware and essentials for every kitchen.</p>
-          <a href="mailto:ixone_ofc@gmail.com">ixone_ofc@gmail.com</a>
+          <a href="mailto:hello@sansbrothers.com?subject=IXONE%20concept%20%E2%80%94%20Business%20enquiry">hello@sansbrothers.com</a>
         </div>
       </div>
     </MenuCtx.Provider>

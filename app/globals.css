@@ -678,3 +678,11 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
   .topbar a { position: relative; }
   .topbar a::after { content: ""; position: absolute; inset: -14px -8px; }
 }
+
+/* menu on small screens: list sits right under the header, footer note drops to the bottom */
+@media (max-width: 900px) {
+  .menu__list { margin-top: clamp(40px, 8svh, 72px); gap: 8px; }
+  .menu__foot { margin-top: auto; padding-top: 32px; }
+  .menu__list a { gap: 16px; }
+  .menu__list a small { display: inline-block; min-width: 2.4ch; }
+}
