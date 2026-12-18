@@ -686,3 +686,16 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
   .menu__list a { gap: 16px; }
   .menu__list a small { display: inline-block; min-width: 2.4ch; }
 }
+
+/* phone/tablet hero header: one clean row — promo on the left, menu on the right, both on the title's grid */
+@media (max-width: 900px) {
+  .hero__notch { display: none; }
+  .hero__promo {
+    top: 24px; left: var(--pad); right: calc(var(--pad) + 56px); transform: none; margin: 0; padding: 0; height: 44px;
+    font-size: 10px; letter-spacing: 0.06em; gap: 8px; color: #ffffffcc;
+  }
+  .hero__promo i { width: 6px; height: 6px; flex: none; }
+  .hero__nav { top: 24px; left: auto; right: var(--pad); }
+  .hero__nav .round { width: 44px; height: 44px; background: #ffffff0f; border: 1px solid #ffffff1f; box-shadow: none; }
+  .hero__panel { padding-top: 104px; }
+}
