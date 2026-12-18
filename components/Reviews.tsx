@@ -193,6 +193,7 @@ export default function Reviews() {
             </div>
           </figure>
 
+          <p className="reviews__count" aria-hidden>0{r + 1} / 0{R}</p>
           <div className="rcol rcol--end">
             {card(rv.cards[1])}
             <button type="button" className="arrow-btn" aria-label="Next review" onClick={() => shift(1)}>

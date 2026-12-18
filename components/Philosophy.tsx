@@ -22,7 +22,7 @@ export default function Philosophy() {
         // kinetic statement: each word goes from muted grey to white with the scroll, both directions
         gsap.fromTo(q(".statement .w"), { color: "#777a74" }, { color: "#ffffff", stagger: 0.12, ease: "none", scrollTrigger: st });
         // …and each word flips up into place just ahead of lighting up
-        gsap.fromTo(q(".statement .w"),
+        if (innerWidth > 720) gsap.fromTo(q(".statement .w"),
           { yPercent: 45, rotationX: -75, opacity: 0.25, transformPerspective: 600, transformOrigin: "50% 100%" },
           { yPercent: 0, rotationX: 0, opacity: 1, stagger: 0.12, ease: "power2.out", scrollTrigger: { ...st, start: "top 95%", end: "bottom 55%" } });
         // the arrow lines extend and the icon pair turns as the words light up

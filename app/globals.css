@@ -352,12 +352,19 @@ button.round:active { transform: scale(0.94); }
 .trow__name > span { display: inline-block; transition: transform 0.5s var(--ease-out); }
 
 .preloader { display: none; }
-html.js:not(.intro-seen):not(.motion-failsafe) .preloader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--c-bg); clip-path: inset(0 0 0 0); }
-.preloader > * { grid-area: 1 / 1; }
-.preloader__ghost { width: min(520px, 70vw); height: auto; filter: brightness(0) invert(1); opacity: 0.06; }
-.preloader__logo { width: min(280px, 60vw); height: auto; clip-path: inset(0 100% 0 0); }
-.preloader__bar { align-self: end; margin-bottom: 12vh; width: min(220px, 50vw); height: 2px; background: #ffffff1a; border-radius: 2px; overflow: hidden; }
-.preloader__bar i { display: block; height: 100%; background: var(--c-lime); transform-origin: left; transform: scaleX(0); }
+html.js:not(.intro-seen):not(.motion-failsafe) .preloader { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: auto 1fr auto; padding: 28px var(--pad) 36px; background: var(--c-bg); clip-path: inset(0 0 0 0); overflow: hidden; }
+.preloader__top, .preloader__bottom { display: flex; justify-content: space-between; align-items: flex-end; overflow: hidden; }
+.preloader__top > *, .preloader__bottom > * { display: block; }
+.preloader__top img { width: 96px; height: auto; display: block; }
+.preloader__tag, .preloader__hint { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #ffffff80; margin: 0; }
+.preloader__win { place-self: center; position: relative; width: min(380px, 66vw, 38svh); aspect-ratio: 4 / 5; border-radius: 24px; background: var(--c-surface, #0B0F0A); overflow: hidden; }
+.preloader__glow { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 60%, #b1eb2b26, transparent 70%); }
+.preloader__win img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.preloader__num { margin: 0; font-family: var(--f-display); font-size: clamp(72px, 14vw, 200px); line-height: 0.8; letter-spacing: -0.04em; color: #fff; display: flex; align-items: flex-start; font-variant-numeric: tabular-nums; }
+.preloader__num i { font-style: normal; font-size: 0.22em; color: var(--c-lime); margin: 0.1em 0 0 0.12em; letter-spacing: 0; }
+.preloader__hint { padding-bottom: 6px; }
+.preloader__line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffffff14; }
+.preloader__line i { display: block; height: 100%; background: var(--c-lime); transform-origin: left; transform: scaleX(0); }
 @media (prefers-reduced-motion: reduce) { html.js .preloader { display: none !important; } }
 
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 300; pointer-events: none; visibility: hidden; opacity: 0; }
@@ -556,3 +563,66 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 .footer__info strong { color: var(--c-lime); font-weight: inherit; }
 .footer__legal { letter-spacing: 0.04em; }
 .bracket { white-space: nowrap; }
+
+/* ───────── Mobile, designed for the phone (≤720) ─────────
+   Hero becomes one product screen with thumb-reach controls; the philosophy reads top to bottom;
+   reviews pair the quote with its products and a single control row; the footer wordmark is shown whole. */
+@media (max-width: 900px) {
+  /* hero: title → product → counter/arrows → Shop Now, then the supporting info */
+  .hero__panel {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 16px;
+    grid-template-areas: "title title" "stage stage" "counter ctrl" "shop shop" "desc desc" "count count" "feat feat";
+    min-height: 0; padding: 92px var(--pad) 32px;
+  }
+  .hero__content, .hero__content > div:first-child, .hero__top, .hero__bottom { display: contents; }
+  .hero__title { grid-area: title; position: relative; z-index: 2; font-size: 9.4vw; gap: 6px; }
+  .hero__side { display: none; }
+  .hero__stage { grid-area: stage; order: 0; width: 100%; height: 56svh; min-height: 340px; max-height: 520px; aspect-ratio: auto; margin: 0; }
+  .hero__glow { top: 40%; width: 360px; height: 360px; }
+  .hero__counter { grid-area: counter; position: relative; left: auto; bottom: auto; transform: none; align-self: center; font-size: 14px; color: #ffffffb3; }
+  .hero__ctrl { grid-area: ctrl; position: relative; left: auto; bottom: auto; transform: none; }
+  .hero__ctrl .tag { display: none; }
+  .hero__ctrl .round-pair { flex-direction: row; }
+  .hero__ctrl .round { width: 52px; height: 52px; }
+  .hero__shop { grid-area: shop; margin-top: 20px; width: 100%; justify-content: space-between; }
+  .hero .hero__desc { width: auto; grid-area: desc; margin-top: 48px; padding-top: 28px; border-top: 1px solid #ffffff1a; position: relative; z-index: 2; }
+  .hero .hero__count { grid-area: count; margin-top: 28px; position: relative; z-index: 2; flex-direction: row; align-items: center; gap: 20px; min-width: 0; }
+  .hero__count p:last-child { white-space: normal; max-width: 160px; }
+  .hero__num b { font-size: 72px; } .hero__num i { font-size: 40px; }
+  .hero__features { grid-area: feat; order: 0; margin-top: 28px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+  .hero__features ul { display: contents; }
+  .hero__features li, .hero__features .eyebrow { border: 1px solid #ffffff26; border-radius: 99px; padding: 8px 12px; }
+
+  /* philosophy: label → statement → socials */
+  .about__inner { gap: 32px; }
+  .about__left { display: contents; }
+  .about__left > .eyebrow { order: 0; }
+  .statement { order: 1; font-size: clamp(22px, 4vw, 32px); line-height: 1.4; }
+  .about__left > div { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* reviews: quote, its two products side by side, then one control row */
+  .reviews__grid {
+    display: grid; grid-template-columns: 52px 1fr 1fr 52px; gap: 20px 12px;
+    grid-template-areas: "quote quote quote quote" "c1 c1 c2 c2" "prev count count next";
+  }
+  .quote { grid-area: quote; }
+  .quote__img { aspect-ratio: 4 / 5; }
+  .rcol { display: contents; }
+  .rcol:first-child .arrow-btn { grid-area: prev; }
+  .rcol:first-child .pcard { grid-area: c1; }
+  .rcol--end .pcard { grid-area: c2; }
+  .rcol--end .arrow-btn { grid-area: next; }
+  .reviews__grid .arrow-btn { width: 52px; height: 52px; }
+  .reviews__count { grid-area: count; display: block !important; align-self: center; text-align: center; font-size: 14px; letter-spacing: 0.1em; color: #05050599; }
+  .pcard { gap: 12px; }
+  .pcard__img { height: auto; aspect-ratio: 1; }
+  .pcard__meta { font-size: 13px; }
+
+}
+@media (max-width: 720px) {
+  /* footer: whole wordmark at the end, legal line above it */
+  .footer__stage { display: flex; flex-direction: column; padding-bottom: 24px; }
+  .footer__legal { order: 2; padding: 40px var(--pad) 0; }
+  .footer__word { order: 3; position: static; font-size: calc((100vw - 40px) / 2.85); margin: 24px var(--pad) 0; left: auto; bottom: auto; }
+}
+.reviews__count { display: none; }
