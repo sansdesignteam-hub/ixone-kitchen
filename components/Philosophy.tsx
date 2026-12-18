@@ -18,7 +18,9 @@ export default function Philosophy() {
     () => {
       const q = gsap.utils.selector(root);
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        const st = { trigger: q(".statement")[0], start: "top 85%", end: "bottom 45%", scrub: 0.6 };
+        const small = innerWidth <= 900;
+        // on phones the statement finishes lighting up while it is still mid-screen
+        const st = { trigger: q(".statement")[0], start: "top 85%", end: small ? "bottom 70%" : "bottom 45%", scrub: 0.6 };
         // kinetic statement: each word goes from muted grey to white with the scroll, both directions
         gsap.fromTo(q(".statement .w"), { color: "#777a74" }, { color: "#ffffff", stagger: 0.12, ease: "none", scrollTrigger: st });
         // …and each word flips up into place just ahead of lighting up

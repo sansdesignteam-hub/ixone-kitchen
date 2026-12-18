@@ -34,11 +34,11 @@ export default function Feature() {
           gsap.fromTo(media, { clipPath: "inset(100% 0% 0% 0% round 32px)" }, { clipPath: "inset(0% 0% 0% 0% round 32px)", duration: 1.3, ease: EASE.cine, scrollTrigger: { trigger: media, start: "top 85%" } });
 
           if (!desktop) {
-            gsap.from(q(".feature__right .line-mask > span"), { yPercent: 115, rotation: 4, transformOrigin: "0% 100%", duration: 1.1, ease: EASE.expo, stagger: 0.09, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 80%" } });
+            gsap.from(q(".feature__right .line-mask > span"), { yPercent: 60, opacity: 0, rotation: 4, transformOrigin: "0% 100%", duration: 1, ease: EASE.expo, stagger: 0.09, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 80%" } });
             gsap.from(q(".feature__right .round-pair .round"), { scale: 0, rotation: -120, duration: 0.9, stagger: 0.1, ease: EASE.back, scrollTrigger: { trigger: q(".feature__right")[0], start: "top 75%" } });
             // lighter version: no pin, parallax and a one-shot demo when in view
             gsap.fromTo(q(".feature__zoom"), { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1, ease: "none", scrollTrigger: { trigger: media, start: "top bottom", end: "bottom top", scrub: true } });
-            gsap.from(q(".feature__price b"), { textContent: 0, duration: 1.4, ease: "power2.out", snap: { textContent: 1 }, scrollTrigger: { trigger: q(".feature__buy")[0], start: "top 90%" } });
+            gsap.from(q(".feature__price b"), { textContent: 0, duration: 1.4, ease: "power2.out", snap: { textContent: 1 }, immediateRender: false, scrollTrigger: { trigger: q(".feature__buy")[0], start: "top 88%" } });
             const io = new IntersectionObserver(([en]) => {
               if (en.isIntersecting) { video.play().catch(() => {}); gsap.to(video, { autoAlpha: 1, duration: 0.6 }); }
               else video.pause();

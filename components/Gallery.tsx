@@ -73,10 +73,10 @@ export default function Gallery() {
         // category chips: staggered spring entrance
         gsap.from(q(".chip"), { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.04, ease: EASE.back, scrollTrigger: { trigger: root.current, start: "top 85%" } });
         // the lime orb at the bottom swells into the cream Collections reveal
-        gsap.fromTo(q(".gallery__orb"), { scale: 0.2 }, {
-          scale: 9, ease: "none",
-          scrollTrigger: { trigger: q(".gallery__orb")[0], start: "top 95%", end: "bottom top", scrub: true },
-        });
+        // …then dissolves so no lime band lingers above the cream section once it has taken over
+        gsap.timeline({ scrollTrigger: { trigger: q(".gallery__orb")[0], start: "top 95%", end: "bottom top", scrub: true } })
+          .fromTo(q(".gallery__orb"), { scale: 0.2 }, { scale: 9, ease: "none", duration: 0.7 })
+          .to(q(".gallery__orb"), { autoAlpha: 0, ease: "none", duration: 0.3 });
         return () => gsap.ticker.remove(tick);
       });
 
