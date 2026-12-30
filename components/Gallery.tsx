@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState } from "react";
-import { gsap, useGSAP, ScrollTrigger, reduced, finePointer, EASE } from "@/lib/gsap";
+import { gsap, useGSAP, useDeferredMotion, ScrollTrigger, reduced, finePointer, EASE } from "@/lib/gsap";
 import { categories, categoryPreview, gallery } from "@/lib/data";
 
 const STEP = 15;
@@ -15,8 +15,10 @@ export default function Gallery() {
   const api = useRef<{ step: (d: number) => void }>({ step: () => {} });
   const [chipImg, setChipImg] = useState<string | null>(null);
 
+  const on = useDeferredMotion();
   useGSAP(
     () => {
+      if (!on) return;
       const q = gsap.utils.selector(root);
       const arc = q(".gallery__arc")[0];
       const wheel = q(".wheel")[0] as HTMLElement;
@@ -137,7 +139,7 @@ export default function Gallery() {
         area.removeEventListener("pointerleave", leave);
       };
     },
-    { scope: root },
+    { scope: root, dependencies: [on] },
   );
 
   // floating category preview that trails the cursor (fine pointers only)
@@ -170,7 +172,7 @@ export default function Gallery() {
             {row.map((c) => (
               <a key={c} href="#collections" className="chip" onPointerEnter={(e) => onChipEnter(c, e)} onPointerMove={onChipMove}>
                 {c}
-                <img src="/icons/caret.svg" width={16} height={16} alt="" />
+                <img src="/icons/caret.svg" width={16} height={16} alt="" loading="lazy" />
               </a>
             ))}
           </div>
@@ -195,7 +197,7 @@ export default function Gallery() {
         <span className="row">
           <span className="nw">
             <span className="line-mask"><span>functional</span></span>
-            <img className="chef" src="/icons/chef-lime.svg" width={48} height={48} alt="" />
+            <img className="chef" src="/icons/chef-lime.svg" width={48} height={48} alt="" loading="lazy" />
           </span>
           <span className="line-mask"><span>and beautiful</span></span>
         </span>
@@ -214,10 +216,10 @@ export default function Gallery() {
       <div className="gallery__ctrl">
         <div className="round-pair">
           <button type="button" className="round" aria-label="Spin gallery back" onClick={() => api.current.step(1)}>
-            <img src="/icons/g-prev.svg" width={20} height={20} alt="" className="flip-x" />
+            <img src="/icons/g-prev.svg" width={20} height={20} alt="" className="flip-x" loading="lazy" />
           </button>
           <button type="button" className="round round--lime" aria-label="Spin gallery forward" onClick={() => api.current.step(-1)}>
-            <img src="/icons/g-next.svg" width={20} height={20} alt="" />
+            <img src="/icons/g-next.svg" width={20} height={20} alt="" loading="lazy" />
           </button>
         </div>
       </div>

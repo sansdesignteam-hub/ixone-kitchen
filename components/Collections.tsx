@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
-import { gsap, useGSAP, charsRise, EASE, curtain } from "@/lib/gsap";
-import { collections } from "@/lib/data";
+import { gsap, useGSAP, useDeferredMotion, charsRise, EASE, curtain } from "@/lib/gsap";
+import { collections, mailto } from "@/lib/data";
 import PillButton from "./PillButton";
 
 export default function Collections() {
@@ -11,8 +11,10 @@ export default function Collections() {
   const [active, setActive] = useState<number>(-1);
   const movers = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
 
+  const on = useDeferredMotion();
   useGSAP(
     () => {
+      if (!on) return;
       const q = gsap.utils.selector(root);
       movers.current = {
         x: gsap.quickTo(prev.current, "x", { duration: 0.7, ease: "power3.out" }),
@@ -40,7 +42,7 @@ export default function Collections() {
       // dark curtain: the Featured section rises over the cream
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => curtain(document.querySelector(".feature")));
     },
-    { scope: root },
+    { scope: root, dependencies: [on] },
   );
 
   const fine = () => typeof window !== "undefined" && window.matchMedia("(pointer: fine) and (min-width: 721px)").matches;
@@ -101,24 +103,24 @@ export default function Collections() {
       <div className="wrap">
         <div className="sec-head">
           <div className="sec-head__title">
-            <span className="round round--lime" aria-hidden><img src="/icons/chef-dark.svg" width={20} height={20} alt="" /></span>
+            <span className="round round--lime" aria-hidden><img src="/icons/chef-dark.svg" width={20} height={20} alt="" loading="lazy" /></span>
             <h2 id="col-title">Browse collections</h2>
           </div>
           <p className="sec-head__desc">Beautifully designed cookware and essentials for every kitchen.</p>
-          <PillButton href="#contact">All products</PillButton>
+          <PillButton href={mailto("All products")}>All products</PillButton>
         </div>
 
         <div className="table" onPointerLeave={hide} onPointerMove={move}>
           <div className="trow trow--head" aria-hidden>
             <span className="trow__line" />
-            <div><img src="/icons/c-chef-dim.svg" width={16} height={16} alt="" style={{ opacity: 0.6 }} />Collections</div>
-            <div><img src="/icons/c-chef-dim.svg" width={16} height={16} alt="" style={{ opacity: 0.6 }} />Includes</div>
-            <div><img src="/icons/c-chef-dim.svg" width={16} height={16} alt="" style={{ opacity: 0.6 }} />Starting from</div>
+            <div><img src="/icons/c-chef-dim.svg" width={16} height={16} alt="" style={{ opacity: 0.6 }} loading="lazy" />Collections</div>
+            <div><img src="/icons/c-chef-dim.svg" width={16} height={16} alt="" style={{ opacity: 0.6 }} loading="lazy" />Includes</div>
+            <div><img src="/icons/c-chef-dim.svg" width={16} height={16} alt="" style={{ opacity: 0.6 }} loading="lazy" />Starting from</div>
           </div>
           {collections.map((c, i) => (
             <a
               key={c.name}
-              href="#contact"
+              href={mailto(c.name)}
               className="trow trow--item"
               onPointerEnter={(e) => show(i, e)}
               onClick={press}
@@ -129,7 +131,7 @@ export default function Collections() {
                 {c.items.map((it) => <span className="pill" key={it}>{it}</span>)}
               </div>
               <p className="trow__price">${c.price}</p>
-              <span className="arrow-btn" aria-hidden><span><img src="/icons/arrow-right-lime.svg" width={16} height={16} alt="" /></span></span>
+              <span className="arrow-btn" aria-hidden><span><img src="/icons/arrow-right-lime.svg" width={16} height={16} alt="" loading="lazy" /></span></span>
               <span className="trow__line" aria-hidden />
             </a>
           ))}

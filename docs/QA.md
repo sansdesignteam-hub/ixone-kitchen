@@ -74,3 +74,35 @@ Scope: one page, widths 375, 768, 1280, 1440, 1920 in headless Chrome. Passes ru
 
 Verified: all sections at 375 / 768 / 1280 / 1440 / 1920, hero compared to Figma by overlay at 1440x1120, every button and link clicked, menu keyboard and Escape, reduced motion, JavaScript off (all content visible), no console errors.
 Not verified / open: real devices, Lighthouse scores, Safari. Placeholder destinations: social links point to the platforms' home pages; "All products", "Learn more", collection rows and category chips go to the contact section because no shop or collection pages exist yet. Phone number format "(10-31) 777-2026" looks like a placeholder.
+
+## QA round 2026-12-30 (answers the QA Report of 28 Dec 2026)
+
+**P1 LCP / Load.** Cause: the hero product was set to opacity 0 until the preloader ended, the preloader waited for five full-size
+product images, and icons, video posters and below-the-fold motion competed with it. Now the product is visible from the first paint
+(server HTML, preloaded, responsive sizes), the preloader waits for that image and the fonts only (cap 1.2 s), other products load after
+the intro, and lower sections set up their motion one by one afterwards.
+
+WebKitGTK 2.52 on Linux, local production build, 60 ms latency and 12 Mbps, cold cache, median of 3. Not Safari on a device.
+
+| Profile | LCP before | LCP after | Load before | Load after |
+|---|---|---|---|---|
+| Desktop 1440x900 | 4.53 s | 1.86 s | 2.45 s | 1.31 s |
+| iPad 820x1180 | 3.73 s | 1.70 s | 1.25 s | 1.13 s |
+| iPad 1024x768 | 4.90 s | 1.61 s | 2.20 s | 1.11 s |
+| iPhone 390x844 (window min. 447 wide) | 4.51 s | 1.67 s | 2.01 s | 1.23 s |
+
+Lighthouse, local, median of 3: mobile Performance 90 (LCP 1.4 s, TBT 370 ms), desktop 99; Accessibility, Best Practices, SEO 100.
+Open: mobile is below the A6 target of 100. What remains is GSAP/ScrollTrigger set-up time (TBT).
+
+**P2 Footer.** Instagram, LinkedIn and Contra use the URLs of the SB standard; "Sans Brothers" links to sansbrothers.com. On desktop the
+wordmark's box covered the social icons, so they could not be clicked: fixed. Philosophy icons pointed to bare instagram.com / x.com /
+tiktok.com: now Sans Brothers' Dribbble, Instagram and LinkedIn.
+
+**P2 Visual, CTA, disclaimer.** Classification: SB concept project (G1), so the concept and AI-image disclaimer is required; it is present
+and visible at every width. CTAs and collection rows open an email naming project and button. Landscape tablet hero now shows title and
+CTA above the fold. Wordmark no longer clipped on tablets and spans wide screens. Low-contrast labels raised.
+Checked in Chromium at 375, 768, 1024, 1180, 1440, 1920: no overflow, console errors or dead links; keyboard and menu Escape work.
+Not verified: real iPhone/iPad/Android devices, and whether the external profiles open (network blocked here).
+
+**Hero drag (2026-12-30).** Dragging the product only worked on windows wider than 1180 px and only near the middle of the product. It now
+works at every width, by mouse and touch, over the whole product. Checked at 390, 800, 1024, 1180, 1440 (Chromium) and in WebKitGTK.

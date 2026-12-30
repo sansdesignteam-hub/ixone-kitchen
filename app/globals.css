@@ -187,7 +187,7 @@ button.round:active { transform: scale(0.94); }
 .hero__thumb { position: relative; width: 161px; height: 129px; }
 .hero__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__tags { padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; width: 100%; }
-.hero__tags li { display: flex; align-items: center; gap: 4px; color: #ffffff33; transition: color 0.5s var(--ease-out); }
+.hero__tags li { display: flex; align-items: center; gap: 4px; color: #ffffff80; transition: color 0.5s var(--ease-out); }
 .hero__tags li img { transform: rotate(180deg); opacity: 0.3; transition: opacity 0.5s, transform 0.5s var(--ease-out); }
 .hero__tags li.is-active { color: #fff; }
 .hero__tags li.is-active img { opacity: 1; transform: rotate(180deg) translateX(3px); }
@@ -206,7 +206,7 @@ button.round:active { transform: scale(0.94); }
 .hero__count p { font-size: 16px; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; font-weight: 400; }
 
 .hero__stage { position: absolute; left: 50%; top: calc(100% - 441px); width: 774px; height: 1032px; translate: -50% -50%; z-index: 1; pointer-events: none; }
-.hero__float { position: absolute; inset: 0; }
+.hero__float, .hero__turn { position: absolute; inset: 0; }
 .hero__product { position: absolute; inset: 0; will-change: transform, opacity; }
 .hero__product img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.55)); }
 .hero__glow { position: absolute; left: 50%; top: 58%; width: 620px; height: 620px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(177, 235, 43, 0.12), transparent 62%); z-index: 0; }
@@ -215,7 +215,7 @@ button.round:active { transform: scale(0.94); }
 .hero__ctrl .round-pair { flex-direction: column; }
 .hero__ctrl .tag { color: #ffffffb3; font-size: 14px; text-transform: uppercase; letter-spacing: -0.01em; transition: color var(--d-fast); }
 .hero__ctrl .tag:hover { color: var(--c-lime); }
-.hero__counter { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); font-size: 12px; color: #ffffff66; letter-spacing: 0.1em; z-index: 4; }
+.hero__counter { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); font-size: 12px; color: #ffffff99; letter-spacing: 0.1em; z-index: 4; }
 
 /* ───────── ABOUT / PHILOSOPHY ───────── */
 .about { padding-block: var(--sp-32); margin-top: var(--sp-96); }
@@ -257,7 +257,7 @@ button.round:active { transform: scale(0.94); }
 .gallery__arc { position: absolute; left: 50%; top: 868px; width: 800px; height: 800px; translate: -50% 0; z-index: 0; }
 .gallery__ctrl { position: absolute; left: 50%; bottom: 200px; transform: translateX(-50%); z-index: 3; }
 .gallery__ctrl .round-pair { justify-content: flex-end; }
-.gallery__hint { position: absolute; left: 50%; bottom: 160px; transform: translateX(-50%); z-index: 3; color: #ffffff66; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.gallery__hint { position: absolute; left: 50%; bottom: 160px; transform: translateX(-50%); z-index: 3; color: #ffffff99; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
 
 /* ───────── COLLECTIONS ───────── */
 .collections { background: var(--c-cream); color: var(--c-ink); padding-block: var(--sp-112); position: relative; }
@@ -360,6 +360,7 @@ html.js:not(.intro-seen):not(.motion-failsafe) .preloader { position: fixed; ins
 .preloader__win { place-self: center; position: relative; width: min(380px, 66vw, 38svh); aspect-ratio: 4 / 5; border-radius: 24px; background: var(--c-surface, #0B0F0A); overflow: hidden; }
 .preloader__glow { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 60%, #b1eb2b26, transparent 70%); }
 .preloader__win img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.preloader__win img ~ img { visibility: hidden; opacity: 0; } /* only the first product shows until the script takes over */
 .preloader__num { margin: 0; font-family: var(--f-display); font-size: clamp(72px, 14vw, 200px); line-height: 0.8; letter-spacing: -0.04em; color: #fff; display: flex; align-items: flex-start; font-variant-numeric: tabular-nums; }
 .preloader__num i { font-style: normal; font-size: 0.22em; color: var(--c-lime); margin: 0.1em 0 0 0.12em; letter-spacing: 0; }
 .preloader__hint { padding-bottom: 6px; }
@@ -384,7 +385,9 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 
 /* hero */
 .hero__panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 62%), rgba(255, 246, 237, 0.045), transparent 65%); }
-.hero__drag { position: absolute; left: 50%; top: calc(100% - 441px); width: 440px; height: 560px; translate: -50% -50%; z-index: 1; touch-action: pan-y; }
+/* covers the whole product, spout and handle included, and scales with it at every width */
+.hero__drag { position: absolute; inset: 14% 0; pointer-events: auto; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.hero__drag.is-dragging { cursor: grabbing; }
 .hero__counter .line-mask { padding: 0; margin: 0; }
 
 /* gallery */
@@ -425,9 +428,6 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 /* footer */
 .footer__word span { will-change: transform; }
 
-@media (max-width: 1180px) {
-  .hero__drag { display: none; }
-}
 @media (max-width: 900px) {
   .wheel-hit { top: 150px; height: 360px; }
 }
@@ -717,4 +717,46 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
   .hero__shop .orb, .hero__shop .orb span { background: var(--c-ink); border: 0; box-shadow: none; }
   .hero__shop .orb { width: 44px; height: 44px; padding: 0; }
   .hero__shop .orb img { width: 14px; height: 14px; }
+}
+
+/* philosophy social row: the dark SB icons drawn white on the outlined circles */
+.social--outline a img { filter: brightness(0) invert(1); }
+.social--outline a:hover img, .social--outline a:focus-visible img { filter: brightness(0); }
+.social--outline a:focus-visible { background: var(--c-lime); border-color: var(--c-lime); }
+
+/* touch: comfortable targets for the social icons and footer links */
+@media (pointer: coarse) {
+  .social a { width: 44px; height: 44px; }
+  .social a img { width: 18px; height: 18px; }
+  .footer__info a { display: inline-block; padding-block: 7px; margin-block: -7px; }
+}
+
+/* the oversized wordmark is taller than its glyphs: keep its box from covering the social icons and links */
+.footer__grid { position: relative; z-index: 2; }
+.footer__word { pointer-events: none; }
+@media (min-width: 1181px) {
+  /* legal line sits level with the disclaimer instead of on top of the wordmark's last letter */
+  .footer__legal { top: 280px; bottom: auto; right: max(var(--pad), calc((100vw - var(--maxw)) / 2)); }
+}
+@media (min-width: 1441px) {
+  /* wide screens: the wordmark keeps spanning the full width, cropped at the same height as at 1440 */
+  .footer__word { font-size: 33.72vw; }
+  .footer__stage { height: calc(336px + 23.96vw); }
+}
+
+/* landscape tablet: same composition as desktop (title and CTA above the product), on a shorter panel */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .hero { height: max(900px, 100svh); }
+  .hero__panel { display: block; height: 100%; min-height: 0; padding: 0; }
+  .hero__content { position: absolute; inset: 104px 32px 84px; gap: 0; }
+  .hero__stage { position: absolute; left: 50%; top: calc(100% - 360px); translate: -50% -50%; width: 560px; height: 747px; aspect-ratio: auto; margin: 0; }
+  .hero__shop { margin-top: 56px; }
+  .hero__title { font-size: 8.2vw; }
+  .hero__tags li { white-space: nowrap; }
+  .hero__features ul { flex-direction: column; gap: 14px; }
+  .hero__num b { font-size: 104px; } .hero__num i { font-size: 60px; }
+  /* whole wordmark, as on the smaller sizes */
+  .footer__stage { display: flex; flex-direction: column; padding-bottom: 24px; }
+  .footer__legal { order: 2; }
+  .footer__word { order: 3; position: static; font-size: calc((100vw - 2 * var(--pad)) / 2.85); margin: 24px var(--pad) 0; }
 }

@@ -1,13 +1,15 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useRef } from "react";
-import { gsap, useGSAP, EASE, finePointer, reduced } from "@/lib/gsap";
-import { sbSocials } from "@/lib/data";
+import { gsap, useGSAP, useDeferredMotion, EASE, finePointer, reduced } from "@/lib/gsap";
+import { sbSocials, SB_SITE, SB_EMAIL, mailto } from "@/lib/data";
 
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
+  const on = useDeferredMotion();
   useGSAP(
     () => {
+      if (!on) return;
       const q = gsap.utils.selector(root);
       const letters = q(".footer__word span") as HTMLElement[];
       const mm = gsap.matchMedia();
@@ -49,7 +51,7 @@ export default function Footer() {
         mm.revert();
       };
     },
-    { scope: root },
+    { scope: root, dependencies: [on] },
   );
   return (
     <footer ref={root} className="footer" id="contact">
@@ -57,7 +59,7 @@ export default function Footer() {
         <div className="wrap footer__grid">
           <div className="footer__brand">
             <div>
-              <img src="/icons/logo.svg" width={64} height={14} alt="IXONE" />
+              <img src="/icons/logo.svg" width={64} height={14} alt="IXONE" loading="lazy" />
               <p>Beautifully designed cookware and essentials for every kitchen.</p>
             </div>
             <div>
@@ -65,7 +67,7 @@ export default function Footer() {
               <div className="social">
                 {sbSocials.map((s) => (
                   <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Sans Brothers on ${s.label}`}>
-                    <img src={`/icons/sb-${s.label.toLowerCase()}.svg`} width={14} height={14} alt="" />
+                    <img src={`/icons/sb-${s.label.toLowerCase()}.svg`} width={14} height={14} alt="" loading="lazy" />
                   </a>
                 ))}
               </div>
@@ -74,11 +76,11 @@ export default function Footer() {
           <dl className="footer__info">
             <div>
               <dt>Concept project</dt>
-              <dd>A concept project by <strong>Sans Brothers</strong>.</dd>
+              <dd>A concept project by <a href={SB_SITE} target="_blank" rel="noopener noreferrer"><strong>Sans Brothers</strong></a>.</dd>
             </div>
             <div>
               <dt>Business enquiry</dt>
-              <dd><a href="mailto:hello@sansbrothers.com?subject=IXONE%20concept%20%E2%80%94%20Business%20enquiry">hello@sansbrothers.com</a></dd>
+              <dd><a href={mailto("Business enquiry")}>{SB_EMAIL}</a></dd>
             </div>
             <div className="footer__info-wide">
               <dt>Disclaimer</dt>

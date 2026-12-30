@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState, useCallback } from "react";
 import { gsap, useGSAP, reduced, finePointer, whenReady, EASE } from "@/lib/gsap";
-import { heroProducts, heroTags, navLinks } from "@/lib/data";
+import { HERO_SIZES, heroProducts, heroTags, mailto, navLinks, srcSet, thumb } from "@/lib/data";
 import PillButton from "./PillButton";
 import { MenuButton } from "./Chrome";
 
@@ -13,6 +13,8 @@ export default function Hero() {
   const idxRef = useRef(0);
   const [idx, setIdx] = useState(0);
   const autoRef = useRef<gsap.core.Tween | null>(null);
+  // the first product is the page's main image; the others are fetched only after the intro
+  const [all, setAll] = useState(false);
 
   const place = (el: Element, i: number) => {
     const p = heroProducts[i];
@@ -28,6 +30,7 @@ export default function Hero() {
     const next = (cur + dir + N) % N;
     idxRef.current = next;
     setIdx(next);
+    setAll(true);
     if (fromUser) autoRef.current?.kill();
     const outEl = prods[cur], inEl = prods[next];
     if (reduced()) {
@@ -60,6 +63,7 @@ export default function Hero() {
         const { motion, desktop } = ctx.conditions as { motion: boolean; desktop: boolean };
         if (!motion) {
           gsap.set(q("[data-intro]"), { autoAlpha: 1 });
+          setAll(true);
           return;
         }
         const float = q(".hero__float")[0];
@@ -69,18 +73,21 @@ export default function Hero() {
         // ── intro: waits for the preloader hand-over
         const tl = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
         tl.from(q(".hero__panel"), { clipPath: "inset(8% 6% 8% 6% round 40px)", duration: 1.3, ease: EASE.cine }, 0)
-          .from(q(".hero__title .line-mask > span"), { yPercent: 115, duration: 1.1, stagger: 0.09 }, 0.35)
-          .fromTo(prods[0], { autoAlpha: 0, y: 160, rotation: heroProducts[0].rot - 14, scale: 0.85 },
-            { autoAlpha: 1, y: 0, rotation: heroProducts[0].rot, scale: 1, duration: 1.6, ease: EASE.expo }, 0.45)
-          .from(q(".hero__glow"), { scale: 0.3, autoAlpha: 0, duration: 1.6 }, 0.6)
+          .from(q(".hero__title .line-mask > span"), { yPercent: 115, duration: 1.1, stagger: 0.09 }, 0.15)
+          // no fade: the main image stays painted from the first frame on, so the intro never delays it (LCP)
+          .fromTo(prods[0], { y: 90, rotation: heroProducts[0].rot - 14, scale: 0.85 },
+            { y: 0, rotation: heroProducts[0].rot, scale: 1, duration: 1.4, ease: EASE.expo }, 0)
+          .from(q(".hero__glow"), { scale: 0.3, autoAlpha: 0, duration: 1.6 }, 0.3)
           .fromTo(q(".hero__features, .hero__desc, .hero__count, .hero__side, .hero__promo"), { autoAlpha: 0, y: 24 },
-            { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07 }, 0.8)
-          .from(q(".hero__features li, .hero__features .eyebrow"), { clipPath: "inset(0 100% 0 0)", duration: 0.9, stagger: 0.08, ease: EASE.cine }, 0.9)
-          .from(q(".hero__num b"), { textContent: 0, duration: 1.6, ease: "power2.out", snap: { textContent: 1 } }, 0.95)
+            { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07 }, 0.45)
+          .from(q(".hero__features li, .hero__features .eyebrow"), { clipPath: "inset(0 100% 0 0)", duration: 0.9, stagger: 0.08, ease: EASE.cine }, 0.5)
+          .from(q(".hero__num b"), { textContent: 0, duration: 1.6, ease: "power2.out", snap: { textContent: 1 } }, 0.55)
           // navigation and CTAs last
           .fromTo(q(".hero__nav, .hero__shop, .hero__ctrl, .hero__counter"), { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.07 }, 1.25);
-        stopReady = whenReady(() => tl.play());
+            { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.07 }, 0.7);
+        let late: gsap.core.Tween | null = null;
+        const off = whenReady(() => { tl.play(); late = gsap.delayedCall(1.6, () => setAll(true)); });
+        stopReady = () => { off(); late?.kill(); };
 
         // ── idle float: ~12px bob and ~3deg sway on a 5s sine loop
         gsap.to(float, { y: -12, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
@@ -114,42 +121,53 @@ export default function Hero() {
         panel.addEventListener("pointermove", onMove);
         panel.addEventListener("pointerleave", onLeave);
 
-        // ── drag the product: it turns with the pointer; a long enough throw switches product
-        const hit = q(".hero__drag")[0] as HTMLElement;
-        let startX = 0, dragging = false;
-        const down = (e: PointerEvent) => { dragging = true; startX = e.clientX; hit.setPointerCapture(e.pointerId); stopAuto(); };
-        const move = (e: PointerEvent) => {
-          if (!dragging) return;
-          const dxp = e.clientX - startX;
-          gsap.to(float, { rotationY: gsap.utils.clamp(-40, 40, dxp * 0.25), x: dxp * 0.25, duration: 0.4, overwrite: "auto" });
-        };
-        const up = (e: PointerEvent) => {
-          if (!dragging) return;
-          dragging = false;
-          const dxp = e.clientX - startX;
-          gsap.to(float, { rotationY: 0, x: 0, duration: 0.6, ease: EASE.out });
-          if (Math.abs(dxp) > 60) go(dxp < 0 ? 1 : -1);
-        };
-        hit.addEventListener("pointerdown", down);
-        hit.addEventListener("pointermove", move);
-        hit.addEventListener("pointerup", up);
-        hit.addEventListener("pointercancel", up);
         return () => {
           panel.removeEventListener("pointermove", onMove);
           panel.removeEventListener("pointerleave", onLeave);
-          hit.removeEventListener("pointerdown", down);
-          hit.removeEventListener("pointermove", move);
-          hit.removeEventListener("pointerup", up);
-          hit.removeEventListener("pointercancel", up);
         };
       });
+
+      // ── drag the product (any width, mouse or touch): it turns with the pointer, a long enough throw switches it.
+      // Drag owns .hero__turn, so it never fights the idle float or the mouse tilt on .hero__float.
+      const hit = q(".hero__drag")[0] as HTMLElement;
+      const turn = q(".hero__turn")[0];
+      gsap.set(turn, { transformPerspective: 1400 });
+      let startX = 0, dragging = false;
+      const down = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        dragging = true; startX = e.clientX;
+        hit.setPointerCapture(e.pointerId); hit.classList.add("is-dragging"); stopAuto();
+      };
+      const move = (e: PointerEvent) => {
+        if (!dragging || reduced()) return;
+        const dx = e.clientX - startX;
+        gsap.to(turn, { rotationY: gsap.utils.clamp(-40, 40, dx * 0.25), x: dx * 0.25, duration: 0.4, overwrite: true });
+      };
+      const end = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false; hit.classList.remove("is-dragging");
+        gsap.to(turn, { rotationY: 0, x: 0, duration: reduced() ? 0 : 0.6, ease: EASE.out, overwrite: true });
+        const dx = e.clientX - startX;
+        // a cancelled touch means the browser took over for scrolling: just settle back
+        if (e.type === "pointerup" && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      };
+      hit.addEventListener("pointerdown", down);
+      hit.addEventListener("pointermove", move);
+      hit.addEventListener("pointerup", end);
+      hit.addEventListener("pointercancel", end);
 
       // gentle auto-advance until the visitor takes control
       if (!reduced()) {
         const loop = () => { autoRef.current = gsap.delayedCall(6, () => { go(1, false); loop(); }); };
         autoRef.current = gsap.delayedCall(5, loop);
       }
-      return () => { stopReady(); autoRef.current?.kill(); mm.revert(); };
+      return () => {
+        hit.removeEventListener("pointerdown", down);
+        hit.removeEventListener("pointermove", move);
+        hit.removeEventListener("pointerup", end);
+        hit.removeEventListener("pointercancel", end);
+        stopReady(); autoRef.current?.kill(); mm.revert();
+      };
     },
     { scope: root },
   );
@@ -163,9 +181,9 @@ export default function Hero() {
 
   const nextIdx = (idx + 1) % N;
 
-  // touch swipe anywhere on the hero panel (the drag zone is desktop-only)
+  // touch swipe anywhere on the hero panel outside the product, which has its own drag
   const sw = useRef({ x: 0, y: 0, on: false });
-  const onSwDown = (e: React.PointerEvent) => { if (e.pointerType !== "mouse") sw.current = { x: e.clientX, y: e.clientY, on: true }; };
+  const onSwDown = (e: React.PointerEvent) => { if (e.pointerType !== "mouse" && !(e.target as HTMLElement).closest(".hero__drag")) sw.current = { x: e.clientX, y: e.clientY, on: true }; };
   const onSwUp = (e: React.PointerEvent) => {
     if (!sw.current.on) return;
     sw.current.on = false;
@@ -199,15 +217,19 @@ export default function Hero() {
         <div className="hero__glow" aria-hidden />
         <div className="hero__stage">
           <div className="hero__float">
+            <div className="hero__turn">
             {heroProducts.map((p, i) => (
               <figure className="hero__product" key={p.src} aria-hidden={i !== idx} style={{ margin: 0, opacity: i === 0 ? 1 : 0 }}>
-                <img src={p.src} alt={p.name} width={1254} height={1254} fetchPriority={i === 0 ? "high" : "low"} loading={i === 0 ? "eager" : "lazy"} draggable={false} />
+                {(i === 0 || all) && (
+                  <img src={p.src} srcSet={srcSet(p)} sizes={HERO_SIZES} alt={p.name} width={p.w} height={p.h} fetchPriority={i === 0 ? "high" : "low"} decoding={i === 0 ? "sync" : "async"} draggable={false} />
+                )}
               </figure>
             ))}
+            </div>
           </div>
+          <div className="hero__drag" data-cursor="drag" aria-hidden />
         </div>
 
-        <div className="hero__drag" data-cursor="drag" aria-hidden />
         <div className="hero__content">
           <div>
             <div className="hero__top">
@@ -217,7 +239,7 @@ export default function Hero() {
               </h1>
               <div className="hero__side" data-intro>
                 <button type="button" className="hero__thumb" onClick={() => go(1)} aria-label={`Next product: ${heroProducts[nextIdx].name}`}>
-                  <img src={heroProducts[nextIdx].src} alt="" width={161} height={129} />
+                  <img src={thumb(heroProducts[nextIdx].src)} alt="" width={161} height={129} loading="lazy" />
                 </button>
                 <ul className="hero__tags label">
                   {heroTags.map((t, i) => (
@@ -229,7 +251,7 @@ export default function Hero() {
                 </ul>
               </div>
             </div>
-            <PillButton href="#collections" className="hero__shop" dataIntro>Shop Now</PillButton>
+            <PillButton href={mailto("Shop Now")} className="hero__shop" dataIntro>Shop Now</PillButton>
           </div>
 
           <div className="hero__features label" data-intro>
