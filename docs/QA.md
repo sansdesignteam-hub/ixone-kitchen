@@ -103,3 +103,6 @@ and visible at every width. CTAs and collection rows open an email naming projec
 CTA above the fold. Wordmark no longer clipped on tablets and spans wide screens. Low-contrast labels raised.
 Checked in Chromium at 375, 768, 1024, 1180, 1440, 1920: no overflow, console errors or dead links; keyboard and menu Escape work.
 Not verified: real iPhone/iPad/Android devices, and whether the external profiles open (network blocked here).
+
+**Hero drag (2026-12-30).** Dragging the product only worked on windows wider than 1180 px and only near the middle of the product. It now
+works at every width, by mouse and touch, over the whole product. Checked at 390, 800, 1024, 1180, 1440 (Chromium) and in WebKitGTK.

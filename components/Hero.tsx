@@ -121,42 +121,53 @@ export default function Hero() {
         panel.addEventListener("pointermove", onMove);
         panel.addEventListener("pointerleave", onLeave);
 
-        // ── drag the product: it turns with the pointer; a long enough throw switches product
-        const hit = q(".hero__drag")[0] as HTMLElement;
-        let startX = 0, dragging = false;
-        const down = (e: PointerEvent) => { dragging = true; startX = e.clientX; hit.setPointerCapture(e.pointerId); stopAuto(); };
-        const move = (e: PointerEvent) => {
-          if (!dragging) return;
-          const dxp = e.clientX - startX;
-          gsap.to(float, { rotationY: gsap.utils.clamp(-40, 40, dxp * 0.25), x: dxp * 0.25, duration: 0.4, overwrite: "auto" });
-        };
-        const up = (e: PointerEvent) => {
-          if (!dragging) return;
-          dragging = false;
-          const dxp = e.clientX - startX;
-          gsap.to(float, { rotationY: 0, x: 0, duration: 0.6, ease: EASE.out });
-          if (Math.abs(dxp) > 60) go(dxp < 0 ? 1 : -1);
-        };
-        hit.addEventListener("pointerdown", down);
-        hit.addEventListener("pointermove", move);
-        hit.addEventListener("pointerup", up);
-        hit.addEventListener("pointercancel", up);
         return () => {
           panel.removeEventListener("pointermove", onMove);
           panel.removeEventListener("pointerleave", onLeave);
-          hit.removeEventListener("pointerdown", down);
-          hit.removeEventListener("pointermove", move);
-          hit.removeEventListener("pointerup", up);
-          hit.removeEventListener("pointercancel", up);
         };
       });
+
+      // ── drag the product (any width, mouse or touch): it turns with the pointer, a long enough throw switches it.
+      // Drag owns .hero__turn, so it never fights the idle float or the mouse tilt on .hero__float.
+      const hit = q(".hero__drag")[0] as HTMLElement;
+      const turn = q(".hero__turn")[0];
+      gsap.set(turn, { transformPerspective: 1400 });
+      let startX = 0, dragging = false;
+      const down = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        dragging = true; startX = e.clientX;
+        hit.setPointerCapture(e.pointerId); hit.classList.add("is-dragging"); stopAuto();
+      };
+      const move = (e: PointerEvent) => {
+        if (!dragging || reduced()) return;
+        const dx = e.clientX - startX;
+        gsap.to(turn, { rotationY: gsap.utils.clamp(-40, 40, dx * 0.25), x: dx * 0.25, duration: 0.4, overwrite: true });
+      };
+      const end = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false; hit.classList.remove("is-dragging");
+        gsap.to(turn, { rotationY: 0, x: 0, duration: reduced() ? 0 : 0.6, ease: EASE.out, overwrite: true });
+        const dx = e.clientX - startX;
+        // a cancelled touch means the browser took over for scrolling: just settle back
+        if (e.type === "pointerup" && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      };
+      hit.addEventListener("pointerdown", down);
+      hit.addEventListener("pointermove", move);
+      hit.addEventListener("pointerup", end);
+      hit.addEventListener("pointercancel", end);
 
       // gentle auto-advance until the visitor takes control
       if (!reduced()) {
         const loop = () => { autoRef.current = gsap.delayedCall(6, () => { go(1, false); loop(); }); };
         autoRef.current = gsap.delayedCall(5, loop);
       }
-      return () => { stopReady(); autoRef.current?.kill(); mm.revert(); };
+      return () => {
+        hit.removeEventListener("pointerdown", down);
+        hit.removeEventListener("pointermove", move);
+        hit.removeEventListener("pointerup", end);
+        hit.removeEventListener("pointercancel", end);
+        stopReady(); autoRef.current?.kill(); mm.revert();
+      };
     },
     { scope: root },
   );
@@ -170,9 +181,9 @@ export default function Hero() {
 
   const nextIdx = (idx + 1) % N;
 
-  // touch swipe anywhere on the hero panel (the drag zone is desktop-only)
+  // touch swipe anywhere on the hero panel outside the product, which has its own drag
   const sw = useRef({ x: 0, y: 0, on: false });
-  const onSwDown = (e: React.PointerEvent) => { if (e.pointerType !== "mouse") sw.current = { x: e.clientX, y: e.clientY, on: true }; };
+  const onSwDown = (e: React.PointerEvent) => { if (e.pointerType !== "mouse" && !(e.target as HTMLElement).closest(".hero__drag")) sw.current = { x: e.clientX, y: e.clientY, on: true }; };
   const onSwUp = (e: React.PointerEvent) => {
     if (!sw.current.on) return;
     sw.current.on = false;
@@ -206,6 +217,7 @@ export default function Hero() {
         <div className="hero__glow" aria-hidden />
         <div className="hero__stage">
           <div className="hero__float">
+            <div className="hero__turn">
             {heroProducts.map((p, i) => (
               <figure className="hero__product" key={p.src} aria-hidden={i !== idx} style={{ margin: 0, opacity: i === 0 ? 1 : 0 }}>
                 {(i === 0 || all) && (
@@ -213,10 +225,11 @@ export default function Hero() {
                 )}
               </figure>
             ))}
+            </div>
           </div>
+          <div className="hero__drag" data-cursor="drag" aria-hidden />
         </div>
 
-        <div className="hero__drag" data-cursor="drag" aria-hidden />
         <div className="hero__content">
           <div>
             <div className="hero__top">
