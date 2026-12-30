@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
-import { gsap, useGSAP, charsRise, reduced, finePointer, SplitText, EASE, curtain } from "@/lib/gsap";
-import { reviewProducts, reviews } from "@/lib/data";
+import { gsap, useGSAP, useDeferredMotion, charsRise, reduced, finePointer, SplitText, EASE, curtain } from "@/lib/gsap";
+import { mailto, reviewProducts, reviews } from "@/lib/data";
 import PillButton from "./PillButton";
 
 const R = reviews.length;
@@ -16,8 +16,10 @@ export default function Reviews() {
   const [playing, setPlaying] = useState(false);
   const busy = useRef(false);
 
+  const on = useDeferredMotion();
   useGSAP(
     () => {
+      if (!on) return;
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -60,7 +62,7 @@ export default function Reviews() {
       }
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [on] },
   );
 
   // directional hand-over: quote, photo, person and both product cards leave together in the travel direction,
@@ -148,16 +150,16 @@ export default function Reviews() {
       <div className="wrap">
         <div className="sec-head">
           <div className="sec-head__title">
-            <span className="round round--lime" aria-hidden><img src="/icons/star.svg" width={20} height={20} alt="" /></span>
+            <span className="round round--lime" aria-hidden><img src="/icons/star.svg" width={20} height={20} alt="" loading="lazy" /></span>
             <h2 id="rv-title">Reviews from our customers</h2>
           </div>
-          <PillButton href="#contact">Learn more</PillButton>
+          <PillButton href={mailto("Learn more, reviews")}>Learn more</PillButton>
         </div>
 
         <div className="reviews__grid" onPointerDown={onDown} onPointerUp={onUp} onKeyDown={onKey}>
           <div className="rcol">
             <button type="button" className="arrow-btn" aria-label="Previous review" onClick={() => shift(-1)}>
-              <span><img src="/icons/arrow-right-lime.svg" width={16} height={16} alt="" className="flip-x" /></span>
+              <span><img src="/icons/arrow-right-lime.svg" width={16} height={16} alt="" className="flip-x" loading="lazy" /></span>
             </button>
             {card(rv.cards[0])}
           </div>
@@ -172,7 +174,7 @@ export default function Reviews() {
               <img src={rv.img} alt={rv.alt} width={700} height={933} loading="lazy" style={{ objectPosition: rv.pos }} />
               {rv.video && (
                 <>
-                  <video ref={vid} muted loop playsInline preload="none" poster={`${rv.video}-poster.webp`} aria-hidden tabIndex={-1}>
+                  <video ref={vid} muted loop playsInline preload="none" aria-hidden tabIndex={-1}>
                     <source src={`${rv.video}.webm`} type="video/webm" />
                     <source src={`${rv.video}.mp4`} type="video/mp4" />
                   </video>
@@ -187,7 +189,7 @@ export default function Reviews() {
                 <p>{rv.quote}</p>
               </blockquote>
               <figcaption className="quote__who">
-                <img src={rv.avatar} alt="" width={44} height={44} />
+                <img src={rv.avatar} alt="" width={44} height={44} loading="lazy" />
                 <div>{rv.name}<span>{rv.role}</span></div>
               </figcaption>
             </div>
@@ -197,7 +199,7 @@ export default function Reviews() {
           <div className="rcol rcol--end">
             {card(rv.cards[1])}
             <button type="button" className="arrow-btn" aria-label="Next review" onClick={() => shift(1)}>
-              <span><img src="/icons/arrow-right-lime.svg" width={16} height={16} alt="" /></span>
+              <span><img src="/icons/arrow-right-lime.svg" width={16} height={16} alt="" loading="lazy" /></span>
             </button>
           </div>
         </div>

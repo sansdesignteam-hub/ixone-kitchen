@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useRef } from "react";
-import { gsap, useGSAP, EASE, finePointer, curtain } from "@/lib/gsap";
-import { heroTags } from "@/lib/data";
+import { gsap, useGSAP, useDeferredMotion, EASE, finePointer, curtain } from "@/lib/gsap";
+import { heroTags, mailto } from "@/lib/data";
 import PillButton from "./PillButton";
 
 const DEMO = "/assets/animations/featured/air-fryer-demo";
@@ -14,8 +14,10 @@ const DEMO = "/assets/animations/featured/air-fryer-demo";
  */
 export default function Feature() {
   const root = useRef<HTMLElement>(null);
+  const on = useDeferredMotion();
   useGSAP(
     () => {
+      if (!on) return;
       const q = gsap.utils.selector(root);
       const tags = q(".hero__tags li");
       const media = q(".feature__media")[0] as HTMLElement;
@@ -117,7 +119,7 @@ export default function Feature() {
         thumbVid.removeEventListener("ended", stop);
       };
     },
-    { scope: root },
+    { scope: root, dependencies: [on] },
   );
   return (
     <section ref={root} className="feature wrap" id="about" aria-labelledby="ft-title">
@@ -131,7 +133,7 @@ export default function Feature() {
           {heroTags.map((t, i) => (
             <li key={t} className={i === 0 ? "is-active" : ""}>
               {t}
-              <img src="/icons/f-tri.svg" width={16} height={16} alt="" />
+              <img src="/icons/f-tri.svg" width={16} height={16} alt="" loading="lazy" />
             </li>
           ))}
         </ul>
@@ -140,7 +142,7 @@ export default function Feature() {
         <div className="feature__media">
           <div className="feature__zoom">
           <img src="/img/g-2.webp" alt="IXONE air fryer in oak finish on a dark green table" width={1122} height={1402} loading="lazy" />
-          <video className="feature__demo" muted playsInline preload="none" poster={`${DEMO}-poster.webp`} aria-hidden tabIndex={-1}>
+          <video className="feature__demo" muted playsInline preload="none" aria-hidden tabIndex={-1}>
             <source src={`${DEMO}.webm`} type="video/webm" />
             <source src={`${DEMO}.mp4`} type="video/mp4" />
           </video>
@@ -153,8 +155,8 @@ export default function Feature() {
             <span className="row">
               <span className="line-mask"><span>kitchen</span></span>
               <span className="round-pair overlap" aria-hidden>
-                <span className="round"><img src="/icons/pot-white.svg" width={20} height={20} alt="" /></span>
-                <span className="round round--lime"><img src="/icons/chef-dark.svg" width={20} height={20} alt="" /></span>
+                <span className="round"><img src="/icons/pot-white.svg" width={20} height={20} alt="" loading="lazy" /></span>
+                <span className="round round--lime"><img src="/icons/chef-dark.svg" width={20} height={20} alt="" loading="lazy" /></span>
               </span>
               <span className="line-mask"><span>where</span></span>
             </span>
@@ -171,7 +173,7 @@ export default function Feature() {
           </div>
           <div className="feature__buy">
             <p className="feature__price">Get for only $<b>89</b></p>
-            <PillButton href="#contact">Learn more</PillButton>
+            <PillButton href={mailto("Learn more, air fryer")}>Learn more</PillButton>
           </div>
         </div>
       </div>

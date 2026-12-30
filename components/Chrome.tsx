@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState, createContext, useContext } from "react";
 import { gsap, reduced } from "@/lib/gsap";
+import { SB_EMAIL, mailto } from "@/lib/data";
 
 const MenuCtx = createContext<{ open: () => void }>({ open: () => {} });
 export const useMenu = () => useContext(MenuCtx);
@@ -120,7 +121,7 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
         </ul>
         <div className="menu__foot">
           <p>Beautifully designed cookware and essentials for every kitchen.</p>
-          <a href="mailto:hello@sansbrothers.com?subject=IXONE%20concept%20%E2%80%94%20Business%20enquiry">hello@sansbrothers.com</a>
+          <a href={mailto("Business enquiry")}>{SB_EMAIL}</a>
         </div>
       </div>
     </MenuCtx.Provider>

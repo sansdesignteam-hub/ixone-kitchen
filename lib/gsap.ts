@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import { useEffect, useState } from "react";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -32,6 +33,32 @@ export const whenReady = (cb: () => void) => {
   const on = () => cb();
   window.addEventListener("ixone:ready", on, { once: true });
   return () => window.removeEventListener("ixone:ready", on);
+};
+
+/**
+ * Below-the-fold sections set up their motion one at a time after the intro hands over, each in its own
+ * task, so hydration never blocks the main image. The queue keeps page order, which ScrollTrigger needs
+ * for the pinned section to push the triggers after it.
+ */
+const queue: (() => void)[] = [];
+let pumping = false;
+const idle = (cb: () => void) =>
+  typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 300 }) : window.setTimeout(cb, 30);
+const pump = () => {
+  const next = queue.shift();
+  if (next) { next(); idle(pump); return; }
+  pumping = false;
+  if (document.readyState === "complete") ScrollTrigger.refresh(); // otherwise ScrollTrigger does it on load
+};
+export const useDeferredMotion = () => {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const job = () => setOn(true);
+    queue.push(job);
+    const off = whenReady(() => { if (!pumping) { pumping = true; idle(pump); } });
+    return () => { off(); const i = queue.indexOf(job); if (i > -1) queue.splice(i, 1); };
+  }, []);
+  return on;
 };
 
 /**
